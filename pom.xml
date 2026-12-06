@@ -12,6 +12,9 @@
     <modules>
         <module>config-server</module>
         <module>eureka-server</module>
+<<<<<<< HEAD
         <module>student-service</module>
+=======
+>>>>>>> feature/eureka-server
     </modules>
 </project>

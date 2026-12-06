@@ -6,31 +6,63 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.5.5</version>
+<<<<<<< HEAD
 		<relativePath/>
+=======
+		<relativePath/> <!-- lookup parent from repository -->
+>>>>>>> feature/eureka-server
 	</parent>
 	<groupId>tn.fst</groupId>
 	<artifactId>eureka-server</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+<<<<<<< HEAD
 	<name>eureka-server</name>
 	<description>Annuaire des microservices (Service Discovery)</description>
 
+=======
+	<name/>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+>>>>>>> feature/eureka-server
 	<properties>
 		<java.version>17</java.version>
 		<spring-cloud.version>2025.0.0</spring-cloud.version>
 	</properties>
+<<<<<<< HEAD
 
+=======
+>>>>>>> feature/eureka-server
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-netflix-eureka-server</artifactId>
 		</dependency>
+<<<<<<< HEAD
+=======
+
+>>>>>>> feature/eureka-server
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
+<<<<<<< HEAD
 
+=======
+>>>>>>> feature/eureka-server
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
@@ -51,4 +83,8 @@
 			</plugin>
 		</plugins>
 	</build>
+<<<<<<< HEAD
+=======
+
+>>>>>>> feature/eureka-server
 </project>

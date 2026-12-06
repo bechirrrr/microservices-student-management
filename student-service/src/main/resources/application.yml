@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: student-service          # ce nom designe le fichier student-service.yml du Config Server
+  config:
+    import: "optional:configserver:http://localhost:8888"   # ou chercher sa configuration
