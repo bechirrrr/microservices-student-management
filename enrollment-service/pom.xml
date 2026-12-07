@@ -50,6 +50,16 @@
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-openfeign</artifactId>
 		</dependency>
+		<!-- Resilience4j : Retry, Circuit Breaker, Rate Limiter (version geree par Spring Cloud) -->
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+		</dependency>
+		<!-- AOP : necessaire pour que les annotations @Retry, @CircuitBreaker, @RateLimiter fonctionnent -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-aop</artifactId>
+		</dependency>
 		<!-- Pilote MySQL -->
 		<dependency>
 			<groupId>com.mysql</groupId>
