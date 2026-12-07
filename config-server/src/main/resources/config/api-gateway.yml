@@ -3,6 +3,8 @@ server:
   port: 8070
 
 spring:
+  reactor:
+    context-propagation: auto   # garde le traceId dans le code reactif (WebFlux)
   cloud:
     gateway:
       server:
