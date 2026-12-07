@@ -1,5 +1,6 @@
 package tn.fst.enrollment_service.controllers;
 
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.springframework.web.bind.annotation.*;
 import tn.fst.enrollment_service.dto.EnrollmentDetails;
 import tn.fst.enrollment_service.entities.Enrollment;
@@ -27,7 +28,9 @@ public class EnrollmentController {
         return enrollmentService.getById(id);
     }
 
-    // Appelle student-service : inscription + infos de l'etudiant
+    // Appelle student-service : inscription + infos de l'etudiant.
+    // Rate Limiter : au plus 5 requetes par seconde (au-dela : 429, voir GlobalExceptionHandler)
+    @RateLimiter(name = "enrollmentApi")
     @GetMapping("/{id}/details")
     public EnrollmentDetails getDetails(@PathVariable Long id) {
         return enrollmentService.getDetails(id);

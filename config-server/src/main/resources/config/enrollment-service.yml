@@ -11,3 +11,52 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          student-service:
+            connect-timeout: 2000     # 2 s pour se connecter (erreur reseau / service eteint)
+            read-timeout: 5000        # 5 s max pour la reponse (defaillance de temps de reponse)
+
+# ---------------- Resilience4j ----------------
+resilience4j:
+  retry:
+    instances:
+      studentService:
+        max-attempts: 3               # jusqu'a 3 essais
+        wait-duration: 500ms          # 500 ms de pause entre deux essais
+        ignore-exceptions:
+          - feign.FeignException$NotFound                                  # etudiant inexistant : inutile de reessayer
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException # circuit ouvert : fallback direct
+
+  circuitbreaker:
+    instances:
+      studentService:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10                 # on regarde les 10 derniers appels
+        minimum-number-of-calls: 4              # pas de decision avant 4 appels
+        failure-rate-threshold: 50              # >= 50 % d'echecs -> circuit OUVERT
+        wait-duration-in-open-state: 10s        # reste ouvert 10 s (aucun appel envoye)
+        permitted-number-of-calls-in-half-open-state: 2   # puis 2 appels "test" (DEMI-OUVERT)
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true         # etat visible dans /actuator/health
+        ignore-exceptions:
+          - feign.FeignException$NotFound       # un 404 n'est pas une panne
+
+  ratelimiter:
+    instances:
+      enrollmentApi:
+        limit-for-period: 5                     # 5 requetes...
+        limit-refresh-period: 1s                # ...par seconde
+        timeout-duration: 0                     # au-dela : refus immediat (429)
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+    ratelimiters:
+      enabled: true
+  endpoint:
+    health:
+      show-details: always
