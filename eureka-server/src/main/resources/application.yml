@@ -1,0 +1,11 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: eureka-server
+
+eureka:
+  client:
+    register-with-eureka: false   # le serveur ne s'inscrit pas chez lui-meme
+    fetch-registry: false         # il ne telecharge pas la liste : c'est lui l'annuaire

@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: department-service       # designe le fichier department-service.yml du Config Server
+  config:
+    import: "optional:configserver:http://localhost:8888"

@@ -11,5 +11,10 @@
     <!-- Projet parent : regroupe tous les microservices -->
     <modules>
         <module>config-server</module>
+        <module>eureka-server</module>
+        <module>student-service</module>
+        <module>enrollment-service</module>
+        <module>department-service</module>
+        <module>api-gateway</module>
     </modules>
 </project>
