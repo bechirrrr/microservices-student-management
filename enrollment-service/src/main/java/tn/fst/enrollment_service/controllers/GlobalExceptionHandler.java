@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
+import org.axonframework.commandhandling.CommandExecutionException;
+import org.axonframework.modelling.command.AggregateNotFoundException;
 import tn.fst.enrollment_service.clients.StudentServiceUnavailableException;
 
 /** Transforme les erreurs en reponses HTTP claires au lieu d'une erreur 500. */
@@ -41,5 +43,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> tooManyRequests(RequestNotPermitted e) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .body(Map.of("error", "Trop de requetes : limite de 5 requetes par seconde atteinte"));
+    }
+
+    // CQRS : une regle metier de l'Aggregate a refuse la commande (ex : note > 20) -> 400
+    @ExceptionHandler(CommandExecutionException.class)
+    public ResponseEntity<Map<String, String>> commandRejected(CommandExecutionException e) {
+        Throwable cause = e.getCause() != null ? e.getCause() : e;
+        String message = cause.getMessage() != null ? cause.getMessage() : e.getMessage();
+        // La commande transite par Axon Server : Axon ajoute ce prefixe, on garde le message metier seul
+        message = message.replaceFirst("^An exception was thrown by the remote message handling component: ", "");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", message));
+    }
+
+    // CQRS : aucune inscription avec cet identifiant dans l'Event Store -> 404
+    @ExceptionHandler(AggregateNotFoundException.class)
+    public ResponseEntity<Map<String, String>> aggregateNotFound(AggregateNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "Inscription introuvable : " + e.getAggregateIdentifier()));
     }
 }

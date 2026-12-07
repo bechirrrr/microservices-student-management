@@ -19,6 +19,15 @@ spring:
             connect-timeout: 2000     # 2 s pour se connecter (erreur reseau / service eteint)
             read-timeout: 5000        # 5 s max pour la reponse (defaillance de temps de reponse)
 
+# ---------------- Axon (CQRS) ----------------
+axon:
+  axonserver:
+    servers: localhost:8124          # Axon Server (Docker) : transporte commandes / evenements / requetes
+  serializer:
+    general: jackson                 # JSON (le serialiseur XStream par defaut gere mal les records Java)
+    events: jackson
+    messages: jackson
+
 # ---------------- Resilience4j ----------------
 resilience4j:
   retry:

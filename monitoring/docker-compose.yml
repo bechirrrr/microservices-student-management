@@ -29,3 +29,13 @@ services:
     container_name: ms-zipkin
     ports:
       - "9411:9411"     # interface web : http://localhost:9411
+
+  axonserver:
+    image: axoniq/axonserver:latest
+    container_name: ms-axonserver
+    ports:
+      - "8024:8024"     # interface web : http://localhost:8024
+      - "8124:8124"     # gRPC : les applications Axon s'y connectent
+    environment:
+      - AXONIQ_AXONSERVER_STANDALONE=true      # un seul noeud, pas de cluster
+      - AXONIQ_AXONSERVER_DEVMODE_ENABLED=true # mode developpement (permet de vider l'event store)
