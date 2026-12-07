@@ -10,4 +10,17 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: "*"                  # expose /actuator/health, /actuator/prometheus...
+  metrics:
+    tags:
+      application: ${spring.application.name}   # chaque metrique porte le nom du service (filtre dans Grafana)
+  tracing:
+    sampling:
+      probability: 1.0              # tracer 100 % des requetes (en production on en garde moins)
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans   # ou envoyer les traces
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"   # le traceId apparait dans chaque ligne de log
