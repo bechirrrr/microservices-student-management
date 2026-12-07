@@ -60,6 +60,19 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-aop</artifactId>
 		</dependency>
+		<!-- Axon Framework : CQRS (commandes, evenements, aggregate, requetes) -->
+		<dependency>
+			<groupId>org.axonframework</groupId>
+			<artifactId>axon-spring-boot-starter</artifactId>
+			<version>4.10.3</version>
+		</dependency>
+		<!-- Guava recente : gRPC (connexion Axon Server) a besoin de Guava >= 32.
+		     Sans cette ligne, une dependance indirecte impose Guava 14 (2013) et l'application plante. -->
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>33.3.1-jre</version>
+		</dependency>
 		<!-- Pilote MySQL -->
 		<dependency>
 			<groupId>com.mysql</groupId>
