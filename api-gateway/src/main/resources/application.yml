@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: api-gateway              # designe le fichier api-gateway.yml du Config Server
+  config:
+    import: "optional:configserver:http://localhost:8888"

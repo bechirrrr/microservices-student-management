@@ -14,5 +14,7 @@
         <module>eureka-server</module>
         <module>student-service</module>
         <module>enrollment-service</module>
+        <module>department-service</module>
+        <module>api-gateway</module>
     </modules>
 </project>

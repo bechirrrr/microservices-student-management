@@ -1,0 +1,25 @@
+# Configuration de l'API Gateway, distribuee par le Config Server
+server:
+  port: 8070
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Toute requete /students/** est envoyee a student-service
+            - id: student-service
+              uri: lb://student-service        # lb:// = trouver le service dans Eureka + equilibrage de charge
+              predicates:
+                - Path=/students/**
+            # Toute requete /enrollments/** est envoyee a enrollment-service
+            - id: enrollment-service
+              uri: lb://enrollment-service
+              predicates:
+                - Path=/enrollments/**
+            # Toute requete /departments/** est envoyee a department-service
+            - id: department-service
+              uri: lb://department-service
+              predicates:
+                - Path=/departments/**
