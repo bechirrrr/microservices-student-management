@@ -37,9 +37,9 @@ resilience4j:
         sliding-window-size: 10                 # on regarde les 10 derniers appels
         minimum-number-of-calls: 4              # pas de decision avant 4 appels
         failure-rate-threshold: 50              # >= 50 % d'echecs -> circuit OUVERT
-        wait-duration-in-open-state: 10s        # reste ouvert 10 s (aucun appel envoye)
+        wait-duration-in-open-state: 30s        # reste ouvert 30 s (aucun appel envoye)
         permitted-number-of-calls-in-half-open-state: 2   # puis 2 appels "test" (DEMI-OUVERT)
-        automatic-transition-from-open-to-half-open-enabled: true
+        automatic-transition-from-open-to-half-open-enabled: false   # passe en DEMI-OUVERT au 1er appel apres les 30 s
         register-health-indicator: true         # etat visible dans /actuator/health
         ignore-exceptions:
           - feign.FeignException$NotFound       # un 404 n'est pas une panne
