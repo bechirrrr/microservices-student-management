@@ -7,8 +7,8 @@ import java.time.LocalDate;
 
 /**
  * Un etudiant : une ligne de la table "student" dans la base student_db.
- * Pas de relation vers Enrollment ou Department : ces donnees vivent dans
- * d'autres microservices (une base par service).
+ * Pas de relation JPA vers Enrollment ou Department : ces donnees vivent dans
+ * d'autres microservices (une base par service). On garde seulement departmentId.
  */
 @Entity
 @Getter
@@ -26,4 +26,6 @@ public class Student {
     private String phone;
     private LocalDate dateOfBirth;
     private String address;
+
+    private Long departmentId;   // reference vers department-service (plus de @ManyToOne Department)
 }
