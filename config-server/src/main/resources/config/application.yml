@@ -1,7 +1,10 @@
+# Configuration commune, envoyee a TOUS les microservices
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true      # s'inscrire avec l'adresse IP (et non le nom du PC, que la Gateway ne sait pas resoudre)
 
 management:
   endpoints:
