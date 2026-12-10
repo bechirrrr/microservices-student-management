@@ -7,6 +7,7 @@ pipeline {
 
     options {
         timestamps()
+        skipDefaultCheckout()               // evite un 2e checkout automatique (on le fait dans l'etape CHECKOUT)
         buildDiscarder(logRotator(numToKeepStr: '10'))
     }
 
