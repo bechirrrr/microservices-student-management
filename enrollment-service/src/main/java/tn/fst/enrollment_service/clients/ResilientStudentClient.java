@@ -42,8 +42,8 @@ public class ResilientStudentClient {
      * (> 5 s) ou injoignable, ou quand le circuit est ouvert.
      * Meme signature que getStudent + l'exception en dernier parametre.
      */
-    @SuppressWarnings("unused")
-    private StudentDTO studentFallback(Long id, Throwable t) {
+    // Visibilite "package" (et non private) : permet de tester le fallback directement
+    StudentDTO studentFallback(Long id, Throwable t) {
         // Un 404 n'est pas une panne : l'etudiant n'existe pas. On ne masque pas cette erreur.
         if (t instanceof FeignException.NotFound notFound) {
             throw notFound;
