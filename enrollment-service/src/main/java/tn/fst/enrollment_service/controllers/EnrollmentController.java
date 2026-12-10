@@ -3,6 +3,7 @@ package tn.fst.enrollment_service.controllers;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.springframework.web.bind.annotation.*;
 import tn.fst.enrollment_service.dto.EnrollmentDetails;
+import tn.fst.enrollment_service.dto.EnrollmentRequest;
 import tn.fst.enrollment_service.entities.Enrollment;
 import tn.fst.enrollment_service.services.EnrollmentService;
 
@@ -42,13 +43,13 @@ public class EnrollmentController {
     }
 
     @PostMapping
-    public Enrollment create(@RequestBody Enrollment enrollment) {
-        return enrollmentService.create(enrollment);
+    public Enrollment create(@RequestBody EnrollmentRequest request) {
+        return enrollmentService.create(request.toEntity());
     }
 
     @PutMapping("/{id}")
-    public Enrollment update(@PathVariable Long id, @RequestBody Enrollment enrollment) {
-        return enrollmentService.update(id, enrollment);
+    public Enrollment update(@PathVariable Long id, @RequestBody EnrollmentRequest request) {
+        return enrollmentService.update(id, request.toEntity());
     }
 
     @DeleteMapping("/{id}")

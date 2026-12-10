@@ -2,7 +2,7 @@
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://${EUREKA_HOST:localhost}:8761/eureka/   # EUREKA_HOST=eureka-server dans Docker
   instance:
     prefer-ip-address: true      # s'inscrire avec l'adresse IP (et non le nom du PC, que la Gateway ne sait pas resoudre)
 
@@ -19,7 +19,7 @@ management:
       probability: 1.0              # tracer 100 % des requetes (en production on en garde moins)
   zipkin:
     tracing:
-      endpoint: http://localhost:9411/api/v2/spans   # ou envoyer les traces
+      endpoint: http://${ZIPKIN_HOST:localhost}:9411/api/v2/spans   # ou envoyer les traces
 
 logging:
   pattern:

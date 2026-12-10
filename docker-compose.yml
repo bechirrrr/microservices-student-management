@@ -1,0 +1,146 @@
+# =====================================================================
+#  Toute l'architecture microservices en une commande
+#  1) a la racine :  .\mvnw.cmd clean package -DskipTests
+#  2) puis        :  docker compose up -d --build
+#  Entree unique : http://localhost:8070 (API Gateway)
+# =====================================================================
+x-microservice-env: &service-env
+  CONFIG_SERVER_URL: http://config-server:8888
+  EUREKA_HOST: eureka-server
+  MYSQL_HOST: mysql
+  ZIPKIN_HOST: zipkin
+  AXON_HOST: axonserver
+  JAVA_TOOL_OPTIONS: "-Xmx256m"          # limite la memoire de chaque JVM
+
+services:
+  # ---------------- Infrastructure ----------------
+  mysql:
+    image: mysql:8.0
+    container_name: ms-mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"   # meme configuration que XAMPP (root sans mot de passe)
+    ports:
+      - "3307:3306"                       # 3307 cote PC pour ne pas entrer en conflit avec XAMPP
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+
+  config-server:
+    build: ./config-server
+    container_name: ms-config-server
+    ports:
+      - "8888:8888"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8888/application/default"]
+      interval: 10s
+      retries: 12
+
+  eureka-server:
+    build: ./eureka-server
+    container_name: ms-eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8761"]
+      interval: 10s
+      retries: 12
+
+  axonserver:
+    image: axoniq/axonserver:latest
+    container_name: ms-axonserver
+    hostname: axonserver
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+      AXONIQ_AXONSERVER_DEVMODE_ENABLED: "true"
+      AXONIQ_AXONSERVER_HOSTNAME: axonserver
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: ms-zipkin
+    ports:
+      - "9411:9411"
+
+  # ---------------- Microservices metier ----------------
+  department-service:
+    build: ./department-service
+    container_name: ms-department-service
+    environment: *service-env
+    depends_on:
+      mysql: { condition: service_healthy }
+      config-server: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+
+  student-service:
+    build: ./student-service
+    container_name: ms-student-service-1
+    environment: *service-env
+    depends_on:
+      mysql: { condition: service_healthy }
+      config-server: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+
+  student-service-2:                      # 2e instance : equilibrage de charge
+    build: ./student-service
+    container_name: ms-student-service-2
+    environment: *service-env
+    depends_on:
+      mysql: { condition: service_healthy }
+      config-server: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+
+  enrollment-service:
+    build: ./enrollment-service
+    container_name: ms-enrollment-service
+    environment: *service-env
+    depends_on:
+      mysql: { condition: service_healthy }
+      config-server: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+      axonserver: { condition: service_started }
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: ms-api-gateway
+    ports:
+      - "8070:8070"                       # seul point d'entree expose pour les services metier
+    environment: *service-env
+    depends_on:
+      config-server: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+
+  # ---------------- Surveillance ----------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ms-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus-docker.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - eureka-server
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ms-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+
+volumes:
+  mysql_data:
