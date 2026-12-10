@@ -1,6 +1,7 @@
 package tn.fst.department_service.controllers;
 
 import org.springframework.web.bind.annotation.*;
+import tn.fst.department_service.dto.DepartmentRequest;
 import tn.fst.department_service.entities.Department;
 import tn.fst.department_service.services.DepartmentService;
 
@@ -28,12 +29,13 @@ public class DepartmentController {
     }
 
     @PostMapping
-    public Department create(@RequestBody Department department) {
-        return departmentService.save(department);
+    public Department create(@RequestBody DepartmentRequest request) {
+        return departmentService.save(request.toEntity());
     }
 
     @PutMapping("/{id}")
-    public Department update(@PathVariable Long id, @RequestBody Department department) {
+    public Department update(@PathVariable Long id, @RequestBody DepartmentRequest request) {
+        Department department = request.toEntity();
         department.setIdDepartment(id);
         return departmentService.save(department);
     }

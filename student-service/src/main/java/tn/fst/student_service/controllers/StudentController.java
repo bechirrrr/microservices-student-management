@@ -3,6 +3,7 @@ package tn.fst.student_service.controllers;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import tn.fst.student_service.dto.StudentDetails;
+import tn.fst.student_service.dto.StudentRequest;
 import tn.fst.student_service.entities.Student;
 import tn.fst.student_service.services.StudentService;
 
@@ -46,12 +47,13 @@ public class StudentController {
     }
 
     @PostMapping
-    public Student create(@RequestBody Student student) {
-        return studentService.save(student);
+    public Student create(@RequestBody StudentRequest request) {
+        return studentService.save(request.toEntity());
     }
 
     @PutMapping("/{id}")
-    public Student update(@PathVariable Long id, @RequestBody Student student) {
+    public Student update(@PathVariable Long id, @RequestBody StudentRequest request) {
+        Student student = request.toEntity();
         student.setIdStudent(id);
         return studentService.save(student);
     }
