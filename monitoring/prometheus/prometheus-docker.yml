@@ -1,0 +1,13 @@
+# Version Docker : Prometheus decouvre les microservices AUTOMATIQUEMENT via Eureka
+# (plus besoin de lister les adresses : une nouvelle instance est surveillee des qu'elle s'inscrit).
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: "microservices"
+    metrics_path: /actuator/prometheus
+    eureka_sd_configs:
+      - server: http://eureka-server:8761/eureka
+    relabel_configs:
+      - source_labels: [__meta_eureka_app_name]
+        target_label: service       # nom du service (STUDENT-SERVICE, ...) dans les metriques
