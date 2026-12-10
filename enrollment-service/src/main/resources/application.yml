@@ -2,4 +2,4 @@ spring:
   application:
     name: enrollment-service       # designe le fichier enrollment-service.yml du Config Server
   config:
-    import: "optional:configserver:http://localhost:8888"
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
