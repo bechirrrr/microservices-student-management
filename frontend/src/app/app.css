@@ -1,0 +1,14 @@
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  padding: 14px 28px; background: #13203a; color: #f5f6f2;
+}
+.brand { font-size: 20px; font-weight: 700; }
+.brand span { color: #f0a35e; font-weight: 500; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; }
+nav a {
+  color: #bfcbdb; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 500;
+}
+nav a:hover { background: #1f3150; color: #fff; }
+nav a.active { background: #f0a35e; color: #13203a; }
+.container { max-width: 1150px; margin: 0 auto; padding: 28px 20px 60px; }
+.footer { text-align: center; color: #6b7280; font-size: 13px; padding: 16px; }

@@ -4,4 +4,5 @@ datasources:
     type: prometheus
     access: proxy
     url: http://prometheus:9090    # nom du conteneur Prometheus dans le reseau Docker
+    uid: prometheus                # identifiant fixe, reference par le dashboard
     isDefault: true

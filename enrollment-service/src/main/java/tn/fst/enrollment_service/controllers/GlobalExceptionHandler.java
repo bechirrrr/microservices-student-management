@@ -8,6 +8,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.concurrent.CompletionException;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import org.axonframework.commandhandling.CommandExecutionException;
@@ -17,6 +21,8 @@ import tn.fst.enrollment_service.clients.StudentServiceUnavailableException;
 /** Transforme les erreurs en reponses HTTP claires au lieu d'une erreur 500. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // student-service a repondu 404 : l'etudiant n'existe pas
     @ExceptionHandler(FeignException.NotFound.class)
@@ -60,5 +66,27 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> aggregateNotFound(AggregateNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", "Inscription introuvable : " + e.getAggregateIdentifier()));
+    }
+
+    // CQRS (lecture) : queryGateway.query(...).join() a echoue. On renvoie la VRAIE cause
+    // (Axon Server injoignable, aucun @QueryHandler, table absente...) au lieu d'un 500 muet.
+    @ExceptionHandler(CompletionException.class)
+    public ResponseEntity<Map<String, String>> queryFailed(CompletionException e) {
+        Throwable root = e;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        log.error("Echec de la requete CQRS", e);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("error", "Requete CQRS impossible : " + root.getClass().getSimpleName()
+                        + " - " + root.getMessage()));
+    }
+
+    // Dependance externe : la base enrollment_db est inaccessible -> 503 clair (et non une trace SQL)
+    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
+    public ResponseEntity<Map<String, String>> databaseDown(RuntimeException e) {
+        log.error("Base de donnees inaccessible", e);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("error", "Base de donnees enrollment_db inaccessible, reessayez plus tard"));
     }
 }

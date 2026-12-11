@@ -54,4 +54,27 @@ class ResilientStudentClientTest {
         assertFalse(ResilientStudentClient.isFallback(new StudentDTO(1L, "Bechir", "M", null, null, null, null)));
         assertFalse(ResilientStudentClient.isFallback(null));
     }
+
+    @Test
+    void corruptedResponseIsRejected() {
+        // Mauvais identifiant, nom vide : la reponse est incorrecte -> exception (donc retry puis fallback)
+        when(studentClient.getStudentById(1L)).thenReturn(new StudentDTO(1001L, "", null, "###", null, null, null));
+
+        assertThrows(InvalidStudentResponseException.class, () -> resilientClient.getStudent(1L));
+    }
+
+    @Test
+    void invalidEmailIsRejected() {
+        StudentDTO bad = new StudentDTO(1L, "Bechir", "Marweni", "pas-un-email", null, null, null);
+
+        assertThrows(InvalidStudentResponseException.class, () -> resilientClient.validate(1L, bad));
+    }
+
+    @Test
+    void fallbackExplainsTheFailureType() {
+        assertTrue(ResilientStudentClient.reason(new InvalidStudentResponseException("x")).startsWith("Reponse incorrecte"));
+        assertTrue(ResilientStudentClient.reason(new RuntimeException(new java.net.SocketTimeoutException("Read timed out")))
+                .startsWith("Temps de reponse"));
+        assertTrue(ResilientStudentClient.reason(new ConnectException("refused")).startsWith("Erreur reseau"));
+    }
 }

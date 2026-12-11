@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.PathVariable;
  * Feign demande a Eureka ou se trouve le service, puis Spring Cloud LoadBalancer
  * choisit une instance (8082, 8083...) : c'est l'equilibrage de charge.
  */
-@FeignClient(name = "student-service")
+// Le nom vient de la configuration (Config Server) : le remplacer par un nom errone permet de
+// simuler une "URL mal configuree entre microservices". contextId garde les timeouts de student-service.
+@FeignClient(name = "${clients.student-service.name:student-service}", contextId = "student-service")
 public interface StudentClient {
 
     @GetMapping("/students/{id}")

@@ -9,6 +9,14 @@ spring:
     gateway:
       server:
         webflux:
+          # CORS : autorise le frontend Angular (autre origine : port 4200) a appeler l'API
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:4200"
+                allowedMethods: [GET, POST, PUT, DELETE, OPTIONS]
+                allowedHeaders: "*"
           routes:
             # Toute requete /students/** est envoyee a student-service
             - id: student-service

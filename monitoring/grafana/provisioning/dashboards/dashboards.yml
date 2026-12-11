@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: microservices
+    folder: Microservices
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards/json   # Grafana charge tous les .json de ce dossier au demarrage
