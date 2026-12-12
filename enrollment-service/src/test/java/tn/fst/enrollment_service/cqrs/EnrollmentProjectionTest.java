@@ -89,8 +89,8 @@ class EnrollmentProjectionTest {
         when(repository.findByStudentId(1L)).thenReturn(List.of(view));
 
         assertSame(view, projection.handle(new GetEnrollmentByIdQuery(ID)));
-        assertEquals(1, projection.handle(new GetAllEnrollmentsQuery()).size());
-        assertEquals(1, projection.handle(new GetEnrollmentsByStudentQuery(1L)).size());
+        assertEquals(1, projection.handle(new GetAllEnrollmentsQuery()).items().size());
+        assertEquals(1, projection.handle(new GetEnrollmentsByStudentQuery(1L)).items().size());
     }
 
     @Test

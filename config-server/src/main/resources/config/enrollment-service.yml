@@ -19,6 +19,12 @@ spring:
             connect-timeout: 2000     # 2 s pour se connecter (erreur reseau / service eteint)
             read-timeout: 5000        # 5 s max pour la reponse (defaillance de temps de reponse)
 
+# Nom Eureka du service appele par OpenFeign.
+# Demo "erreur reseau / URL mal configuree" : remplacer par student-servce puis redemarrer enrollment-service.
+clients:
+  student-service:
+    name: student-service
+
 # ---------------- Axon (CQRS) ----------------
 axon:
   axonserver:
@@ -46,6 +52,8 @@ resilience4j:
         sliding-window-size: 10                 # on regarde les 10 derniers appels
         minimum-number-of-calls: 4              # pas de decision avant 4 appels
         failure-rate-threshold: 50              # >= 50 % d'echecs -> circuit OUVERT
+        slow-call-duration-threshold: 3s        # un appel de plus de 3 s est "lent"...
+        slow-call-rate-threshold: 50            # ...>= 50 % d'appels lents -> circuit OUVERT aussi
         wait-duration-in-open-state: 30s        # reste ouvert 30 s (aucun appel envoye)
         permitted-number-of-calls-in-half-open-state: 2   # puis 2 appels "test" (DEMI-OUVERT)
         automatic-transition-from-open-to-half-open-enabled: false   # passe en DEMI-OUVERT au 1er appel apres les 30 s

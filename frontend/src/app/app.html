@@ -1,0 +1,17 @@
+<header class="topbar">
+  <div class="brand">🎓 Student Management <span>· Microservices</span></div>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Tableau de bord</a>
+    <a routerLink="/departments" routerLinkActive="active">Départements</a>
+    <a routerLink="/students" routerLinkActive="active">Étudiants</a>
+    <a routerLink="/enrollments" routerLinkActive="active">Inscriptions</a>
+    <a routerLink="/cqrs" routerLinkActive="active">Inscriptions CQRS</a>
+    <a routerLink="/resilience" routerLinkActive="active">Résilience</a>
+  </nav>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>
+
+<footer class="footer">Angular → API Gateway (8070) → Eureka → microservices · Bechir Marweni</footer>

@@ -13,8 +13,6 @@ import tn.fst.enrollment_service.cqrs.queries.GetEnrollmentByIdQuery;
 import tn.fst.enrollment_service.cqrs.queries.GetEnrollmentsByStudentQuery;
 import tn.fst.enrollment_service.entities.Status;
 
-import java.util.List;
-
 /**
  * Le Projecteur : coeur du cote LECTURE.
  *  - @EventHandler : ecoute les evenements et met a jour la table enrollment_view (MySQL).
@@ -67,12 +65,12 @@ public class EnrollmentProjection {
     }
 
     @QueryHandler
-    public List<EnrollmentView> handle(GetAllEnrollmentsQuery query) {
-        return repository.findAll();
+    public EnrollmentViewList handle(GetAllEnrollmentsQuery query) {
+        return new EnrollmentViewList(repository.findAll());
     }
 
     @QueryHandler
-    public List<EnrollmentView> handle(GetEnrollmentsByStudentQuery query) {
-        return repository.findByStudentId(query.studentId());
+    public EnrollmentViewList handle(GetEnrollmentsByStudentQuery query) {
+        return new EnrollmentViewList(repository.findByStudentId(query.studentId()));
     }
 }

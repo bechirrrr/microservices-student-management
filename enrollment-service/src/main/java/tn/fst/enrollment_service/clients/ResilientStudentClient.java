@@ -7,6 +7,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.util.Objects;
+
 /**
  * Enveloppe "resiliente" autour du client Feign vers student-service.
  *
@@ -34,7 +39,30 @@ public class ResilientStudentClient {
     @CircuitBreaker(name = STUDENT_SERVICE)
     public StudentDTO getStudent(Long id) {
         log.info("Appel de student-service pour l'etudiant {}", id);
-        return studentClient.getStudentById(id);
+        StudentDTO student = studentClient.getStudentById(id);
+        validate(id, student);        // defaillance "reponse incorrecte"
+        return student;
+    }
+
+    /** Verifie que la reponse est coherente avant de l'utiliser. */
+    void validate(Long expectedId, StudentDTO student) {
+        if (student == null) {
+            throw new InvalidStudentResponseException("Reponse vide");
+        }
+        if (!Objects.equals(expectedId, student.idStudent())) {
+            throw new InvalidStudentResponseException(
+                    "Identifiant incoherent : attendu " + expectedId + ", recu " + student.idStudent());
+        }
+        if (isBlank(student.firstName()) || isBlank(student.lastName())) {
+            throw new InvalidStudentResponseException("Nom ou prenom manquant");
+        }
+        if (student.email() != null && !student.email().isBlank() && !student.email().contains("@")) {
+            throw new InvalidStudentResponseException("Email invalide : " + student.email());
+        }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     /**
@@ -48,9 +76,45 @@ public class ResilientStudentClient {
         if (t instanceof FeignException.NotFound notFound) {
             throw notFound;
         }
-        log.warn("Fallback pour l'etudiant {} : student-service indisponible ({})", id, t.getClass().getSimpleName());
-        return new StudentDTO(id, "Indisponible", "Indisponible", null, null, null,
-                "student-service ne repond pas, donnees temporairement indisponibles");
+        String reason = reason(t);
+        log.warn("Fallback pour l'etudiant {} : {} ({})", id, reason, t.getClass().getSimpleName());
+        // Le champ address transporte la raison, affichee par le frontend
+        return new StudentDTO(id, "Indisponible", "Indisponible", null, null, null, reason);
+    }
+
+    /** Traduit l'exception en type de defaillance (celles de l'enonce). */
+    static String reason(Throwable t) {
+        if (t instanceof io.github.resilience4j.circuitbreaker.CallNotPermittedException) {
+            return "Circuit ouvert : student-service est mis a l'ecart pendant 30 s";
+        }
+        if (t instanceof InvalidStudentResponseException) {
+            return "Reponse incorrecte de student-service : " + t.getMessage();
+        }
+        if (hasCause(t, SocketTimeoutException.class)) {
+            return "Temps de reponse depasse (> 5 s)";
+        }
+        if (hasCause(t, UnknownHostException.class) || hasCause(t, ConnectException.class)) {
+            return "Erreur reseau : student-service injoignable";
+        }
+        if (t instanceof FeignException.ServiceUnavailable) {
+            return "Erreur reseau : aucune instance de student-service trouvee dans Eureka (service arrete ou nom mal configure)";
+        }
+        if (t instanceof FeignException fe && fe.status() >= 500) {
+            return "Erreur interne de student-service (" + fe.status() + ") : une de ses dependances (base de donnees ?) est inaccessible";
+        }
+        return "student-service indisponible : " + t.getClass().getSimpleName();
+    }
+
+    private static boolean hasCause(Throwable t, Class<? extends Throwable> type) {
+        for (Throwable c = t; c != null; c = c.getCause()) {
+            if (type.isInstance(c)) {
+                return true;
+            }
+            if (c.getCause() == c) {
+                break;
+            }
+        }
+        return false;
     }
 
     /** Vrai si l'objet vient du fallback (et non de student-service). */

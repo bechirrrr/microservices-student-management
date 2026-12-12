@@ -20,7 +20,8 @@ services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
-      - ./grafana/provisioning:/etc/grafana/provisioning   # source de donnees Prometheus ajoutee automatiquement
+      - ./grafana/provisioning:/etc/grafana/provisioning   # source de donnees + dashboard ajoutes automatiquement
+      - grafana_data:/var/lib/grafana                      # conserve les dashboards entre deux redemarrages
     depends_on:
       - prometheus
 
@@ -39,3 +40,6 @@ services:
     environment:
       - AXONIQ_AXONSERVER_STANDALONE=true      # un seul noeud, pas de cluster
       - AXONIQ_AXONSERVER_DEVMODE_ENABLED=true # mode developpement (permet de vider l'event store)
+
+volumes:
+  grafana_data:
